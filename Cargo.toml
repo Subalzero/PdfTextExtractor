@@ -1,0 +1,15 @@
+[package]
+name = "pdf_text_extractor"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+opencv = { version = "0.102", default-features = false, features = [
+    "clang-runtime",
+    "highgui",
+    "imgproc",
+    "videoio",
+    "imgcodecs"
+] }
+pdfium-render = "0.9.7"
+rsinference = { git = "https://github.com/Subalzero/rsinference.git", tag = "v0.6.0", version = "0.6.0" }

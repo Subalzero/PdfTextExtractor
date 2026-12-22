@@ -1,0 +1,14 @@
+# OpenCV is provided by the C++ vcpkg manifest used by the examples.
+# Setting these here means `cargo build/check` and rust-analyzer find it
+# without relying on variables exported in a particular terminal.
+# Values already present in the environment take precedence (cargo's default
+# `[env]` behavior), so a system OpenCV install can still override these.
+[env]
+# opencv-binding-generator runs clang.exe, and bindgen loads libclang.dll.
+CLANG_PATH = "C:/Program Files/LLVM/bin/clang.exe"
+LIBCLANG_PATH = "C:/Program Files/LLVM/bin"
+OPENCV_LINK_PATHS = "C:\\opencv\\opencv\\build\\x64\\vc16\\lib"
+OPENCV_INCLUDE_PATHS = "C:\\opencv\\opencv\\build\\include"
+OPENCV_LINK_LIBS = "opencv_world510"
+
+PDFIUM_DYNAMIC_LIB_PATH="C:\\pdfium-win-x64\\bin"

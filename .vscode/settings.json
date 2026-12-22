@@ -1,0 +1,9 @@
+{
+  // Debug lens above fn main(): use the MSVC debugger (C/C++ extension).
+  "rust-analyzer.debug.engine": "ms-vscode.cpptools",
+
+  // Runtime DLLs for the Run/Debug lenses (launch.json's "environment" only applies to F5).
+  "rust-analyzer.runnables.extraEnv": {
+    "PATH": "C:\\pdfium-win-x64\\bin;C:\\Users\\alzer\\.cargo\\bin;C:\\opencv\\opencv\\build\\x64\\vc16\\bin;C:\\openvino_toolkit_windows_2026.4.1_x86_64\\runtime\\bin\\intel64\\Release;C:\\openvino_toolkit_windows_2026.4.1_x86_64\\runtime\\3rdparty\\tbb\\bin;${env:PATH}"
+  }
+}
