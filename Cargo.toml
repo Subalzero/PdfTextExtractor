@@ -13,3 +13,4 @@ opencv = { version = "0.102", default-features = false, features = [
 ] }
 pdfium-render = "0.9.7"
 rsinference = { git = "https://github.com/Subalzero/rsinference.git", tag = "v0.6.0", version = "0.6.0" }
+tokenizers = "1.0.0"

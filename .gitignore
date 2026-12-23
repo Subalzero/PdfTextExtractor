@@ -1,3 +1,6 @@
 /target
 PP-DocLayoutv4
 test_pdf
+models/PaddleOCR-VL-1.8/*
+
+!models/PaddleOCR-VL-1.8/vision_encoder_trt.onnx

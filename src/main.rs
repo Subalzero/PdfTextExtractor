@@ -2,9 +2,10 @@ use std::{error::Error, path::PathBuf, str::FromStr};
 
 use opencv::{ core::{Mat, Size}, highgui, imgproc, prelude::* };
 use opencv::core::{Point, Scalar, Vector};
-use pdf_text_extractor::PPDocLayoutv4;
+use pdf_text_extractor::{PPDocLayoutv4, Task};
 use pdfium_render::prelude::*;
 use rsinference::Engine;
+use pdf_text_extractor::models::paddleocrvl18::PaddleOCRVL18;
 
 type Res<T> = Result<T, Box<dyn Error>>;
 
@@ -37,7 +38,7 @@ const LABELS: [&str; 25] = [
 ];
 
 fn page_to_mat(page: &PdfPage) -> Res<Mat> {
-    let dpi: f32 = 300.0; // 72 = native size, ~150 for viewing, 300 for OCR
+    let dpi: f32 = 400.0; // 72 = native size, ~150 for viewing, 300 for OCR
     let config = PdfRenderConfig::new().scale_page_by_factor(dpi / 72.0);
     let bitmap = page.render_with_config(&config)?;
 
@@ -50,30 +51,32 @@ fn page_to_mat(page: &PdfPage) -> Res<Mat> {
     assert_eq!(bgra.cols(), w);
 
     let mut bgr = Mat::default();
-    imgproc::cvt_color_def(&*&bgra, &mut bgr, imgproc::COLOR_BGRA2BGR)?;
+    imgproc::cvt_color_def(&bgra, &mut bgr, imgproc::COLOR_BGRA2BGR)?;
 
     Ok(bgr)
 }
 
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let engine = Engine::load(rsinference::EngineType::OpenVINO)?;
+    let engine = Engine::load(rsinference::EngineType::TensorRT)?;
     let doc_layout_path = "models/PP-DocLayoutv4/inference.onnx";
-    let doc_detector = PPDocLayoutv4::new(&engine, doc_layout_path, 0.5, "GPU")?;
+    let doc_detector = PPDocLayoutv4::new(&engine, doc_layout_path, 0.3, "GPU")?;
+    let doc_ocr = PaddleOCRVL18::new(&engine)?;
     doc_detector.print_inputs_info();
     doc_detector.print_outputs_info();
 
     let pdfium = Pdfium::default();
 
-    let doc = pdfium.load_pdf_from_file("test_pdf/resume.pdf", None)?;
+    let doc = pdfium.load_pdf_from_file("test_pdf/CASIÑO_ORCR.pdf", None)?;
     println!("PDF file version: {:#?}", doc.version());
-    let page = doc.pages().first()?;
+    let page = doc.pages().get(1)?;
     let text = page.text()?.all();         // String with the whole page's text
     println!("{text}");
 
     let mut bgr = page_to_mat(&page)?;
 
     let (bboxes, idx, rank) = doc_detector.run(&bgr)?;
+    doc_ocr.run(&bgr, Task::OCR)?;
 
     let red = Scalar::new(0.0, 0.0, 255.0, 0.0);
     let blue = Scalar::new(255.0, 0.0, 0.0, 0.0);
